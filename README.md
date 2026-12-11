@@ -148,14 +148,14 @@ Device ids and secrets are stored where neither iCloud/iTunes nor Android backup
 | iOS Application Support file marked «not backed up» / Android no-backup file | Nabd device id, last sent fields, tags and logout waiting to be sent |
 | App Group (iOS) | app id, endpoint, badge count, recent button sets (for the extension) |
 
-## 7. Testing locally
+## 7. Tests
 
 ```bash
 flutter test                                  # Dart core against a fake Nabd (no phone)
-cd example && flutter test integration_test --dart-define=NABD_APP_ID=<id> --dart-define=NABD_ENDPOINT=http://127.0.0.1:4700
+cd example && flutter test integration_test --dart-define=NABD_APP_ID=<id> --dart-define=NABD_ENDPOINT=https://push.arayya.net
 ```
 
-`http://` endpoints are accepted only in debug builds.
+The example and the integration test use `https://push.arayya.net` unless you pass another `NABD_ENDPOINT`. `http://` endpoints (a Nabd server on your own machine) are accepted only in debug builds.
 
 ## Links
 

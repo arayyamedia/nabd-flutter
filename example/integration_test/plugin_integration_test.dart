@@ -1,12 +1,12 @@
 // Runs on a simulator / emulator against a local Nabd API:
-//   flutter test integration_test --dart-define=NABD_APP_ID=<app id> --dart-define=NABD_ENDPOINT=http://127.0.0.1:4700
+//   flutter test integration_test --dart-define=NABD_APP_ID=<app id> --dart-define=NABD_ENDPOINT=https://push.arayya.net
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:nabd_flutter/nabd_flutter.dart';
 import 'package:nabd_flutter/src/native.dart';
 
 const _appId = String.fromEnvironment('NABD_APP_ID');
-const _endpoint = String.fromEnvironment('NABD_ENDPOINT', defaultValue: 'http://127.0.0.1:4700');
+const _endpoint = String.fromEnvironment('NABD_ENDPOINT', defaultValue: 'https://push.arayya.net');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

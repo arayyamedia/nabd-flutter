@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:nabd_flutter/nabd_flutter.dart';
 
 const _appId = String.fromEnvironment('NABD_APP_ID');
-const _endpoint = String.fromEnvironment('NABD_ENDPOINT', defaultValue: 'http://127.0.0.1:4700');
+const _endpoint = String.fromEnvironment('NABD_ENDPOINT', defaultValue: 'https://push.arayya.net');
 const _fcmProject = String.fromEnvironment('FCM_PROJECT_ID');
 
 Future<void> main() async {
