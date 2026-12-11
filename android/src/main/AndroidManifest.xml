@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <application>
+        <!-- Nabd owns the app's one FCM service: FCM is only the pipe; Nabd draws the notification itself -->
+        <service
+            android:name="com.arayya.nabd.NabdMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- starts Firebase from the options the app gave Nabd, before any push wakes the app -->
+        <provider
+            android:name="com.arayya.nabd.NabdInitProvider"
+            android:authorities="${applicationId}.nabdinit"
+            android:exported="false"
+            android:initOrder="99" />
+    </application>
+</manifest>

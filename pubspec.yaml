@@ -1,0 +1,30 @@
+name: nabd_flutter
+description: "Push notifications for Flutter apps with Nabd: iPhone (APNs) and Android, user login, tags, delivery and open receipts, Live Activities."
+version: 1.4.0
+homepage: https://trynabd.com
+repository: https://github.com/arayyamedia/nabd-flutter
+issue_tracker: https://github.com/arayyamedia/nabd-flutter/issues
+documentation: https://trynabd.com/docs
+topics: [push-notifications, notifications, apns, fcm, live-activities]
+
+environment:
+  sdk: ^3.11.4
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.arayya.nabd
+        pluginClass: NabdPlugin
+      ios:
+        pluginClass: NabdPlugin

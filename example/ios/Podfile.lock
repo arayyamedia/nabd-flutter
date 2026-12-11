@@ -1,0 +1,28 @@
+PODS:
+  - Flutter (1.0.0)
+  - integration_test (0.0.1):
+    - Flutter
+  - nabd_flutter (1.4.0):
+    - Flutter
+
+DEPENDENCIES:
+  - Flutter (from `Flutter`)
+  - integration_test (from `.symlinks/plugins/integration_test/ios`)
+  - nabd_flutter (from `.symlinks/plugins/nabd_flutter/ios`)
+
+EXTERNAL SOURCES:
+  Flutter:
+    :path: Flutter
+  integration_test:
+    :path: ".symlinks/plugins/integration_test/ios"
+  nabd_flutter:
+    :path: ".symlinks/plugins/nabd_flutter/ios"
+
+SPEC CHECKSUMS:
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  integration_test: 4a889634ef21a45d28d50d622cf412dc6d9f586e
+  nabd_flutter: 7c0fe0e7822629ad5ded57f2fce8ad1bf1fac65a
+
+PODFILE CHECKSUM: 217d391713470069c88731d22921a0ea250952bf
+
+COCOAPODS: 1.16.2
