@@ -1,5 +1,6 @@
 package com.arayya.nabd
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -16,6 +17,7 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -74,6 +76,10 @@ internal object NabdNotifier {
         ensureDefaultChannel(ctx)
         val nm = NotificationManagerCompat.from(ctx)
         if (!nm.areNotificationsEnabled()) return false
+        // Android 13+: the runtime permission, checked explicitly (notifications can be «enabled» before it is granted)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return false
         val tag = n.optString("c").ifEmpty { null }
         val id = if (tag != null) 0 else nextId(store)
         val channel = n.optString("ch").let { c ->

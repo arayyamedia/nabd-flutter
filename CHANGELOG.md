@@ -6,6 +6,7 @@
 - The example app uses `package:material_ui` (Flutter 3.47+) and Gradle 9.5 / AGP 9.3.
 - iOS: another push SDK that swaps the notification delegate for a dynamic subclass (isa-swizzle) is now detected
   too, so its own notifications are never handled twice.
+- Android 13+: the notification permission is checked explicitly before drawing (Android lint MissingPermission).
 
 ## 1.3.1
 - `Nabd.stopLiveActivities()`: stop reporting Live Activity tokens on this phone (also after a restart), drop what was not
