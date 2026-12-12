@@ -26,6 +26,17 @@ jobs:
         run: |
           v=$(sed -n 's/^version: *//p' pubspec.yaml)
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME but pubspec says $v"; exit 1; }
-      - run: flutter pub get
-      - run: flutter test
-      - run: flutter pub publish --force
+      - name: Already on pub.dev? (the first version is uploaded by hand, then its tag must not fail here)
+        id: have
+        run: |
+          v=$(sed -n 's/^version: *//p' pubspec.yaml)
+          if curl -sf "https://pub.dev/api/packages/nabd_flutter/versions/$v" >/dev/null; then
+            echo "nabd_flutter $v is already on pub.dev: nothing to publish."
+            echo "already=1" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.have.outputs.already != '1'
+        run: flutter pub get
+      - if: steps.have.outputs.already != '1'
+        run: flutter test
+      - if: steps.have.outputs.already != '1'
+        run: flutter pub publish --force
