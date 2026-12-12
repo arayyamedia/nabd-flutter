@@ -32,16 +32,24 @@ class RegisterResult {
 
 class NabdApi {
   NabdApi(this.endpoint, this.appId, {HttpClient? client})
-    : _http = client ?? (HttpClient()..connectionTimeout = const Duration(seconds: 10));
+    : _http =
+          client ??
+          (HttpClient()..connectionTimeout = const Duration(seconds: 10));
 
   final Uri endpoint;
   final String appId;
   final HttpClient _http;
   static const _timeout = Duration(seconds: 20);
 
-  Uri _u(String path) => endpoint.resolve(path.startsWith('/') ? path.substring(1) : path);
+  Uri _u(String path) =>
+      endpoint.resolve(path.startsWith('/') ? path.substring(1) : path);
 
-  Future<Map<String, dynamic>> _call(String method, String path, Map<String, dynamic>? body, {String? auth}) async {
+  Future<Map<String, dynamic>> _call(
+    String method,
+    String path,
+    Map<String, dynamic>? body, {
+    String? auth,
+  }) async {
     final req = await _http.openUrl(method, _u(path)).timeout(_timeout);
     req.headers.set(HttpHeaders.acceptHeader, 'application/json');
     if (auth != null) req.headers.set(HttpHeaders.authorizationHeader, auth);
@@ -64,7 +72,9 @@ class NabdApi {
       final e = json['error'];
       throw NabdApiException(
         res.statusCode,
-        e is Map ? '${e['code'] ?? 'http_${res.statusCode}'}' : 'http_${res.statusCode}',
+        e is Map
+            ? '${e['code'] ?? 'http_${res.statusCode}'}'
+            : 'http_${res.statusCode}',
         e is Map
             ? '${e['message'] ?? ''}'
             : text.length > 200
@@ -77,34 +87,64 @@ class NabdApi {
 
   /// POST /v1/sdk/devices. With [proof] the same device keeps its login (200); without, or when the proof is not
   /// accepted, Nabd answers 201 with a new secret.
-  Future<RegisterResult> register(Map<String, dynamic> fields, DeviceCredential? proof) async {
-    final r = await _call('POST', '/v1/sdk/devices', {'app_id': appId, ...fields}, auth: proof?.header);
+  Future<RegisterResult> register(
+    Map<String, dynamic> fields,
+    DeviceCredential? proof,
+  ) async {
+    final r = await _call('POST', '/v1/sdk/devices', {
+      'app_id': appId,
+      ...fields,
+    }, auth: proof?.header);
     final id = r['device_id'];
-    if (id is! String) throw NabdApiException(0, 'bad_answer', 'Nabd did not return a device id.');
+    if (id is! String) {
+      throw NabdApiException(
+        0,
+        'bad_answer',
+        'Nabd did not return a device id.',
+      );
+    }
     final s = r['device_secret'];
     return RegisterResult(id, s is String && s.isNotEmpty ? s : null);
   }
 
-  Future<void> update(DeviceCredential c, Map<String, dynamic> fields) =>
-      _call('PATCH', '/v1/sdk/apps/$appId/devices/${c.id}', fields, auth: c.header);
-
-  Future<void> login(DeviceCredential c, String externalId, String identityToken) => _call(
-    'POST',
-    '/v1/sdk/apps/$appId/devices/${c.id}/login',
-    {'external_id': externalId, 'identity_token': identityToken},
+  Future<void> update(DeviceCredential c, Map<String, dynamic> fields) => _call(
+    'PATCH',
+    '/v1/sdk/apps/$appId/devices/${c.id}',
+    fields,
     auth: c.header,
   );
 
-  Future<void> logout(DeviceCredential c) =>
-      _call('POST', '/v1/sdk/apps/$appId/devices/${c.id}/logout', const {}, auth: c.header);
+  Future<void> login(
+    DeviceCredential c,
+    String externalId,
+    String identityToken,
+  ) => _call('POST', '/v1/sdk/apps/$appId/devices/${c.id}/login', {
+    'external_id': externalId,
+    'identity_token': identityToken,
+  }, auth: c.header);
+
+  Future<void> logout(DeviceCredential c) => _call(
+    'POST',
+    '/v1/sdk/apps/$appId/devices/${c.id}/logout',
+    const {},
+    auth: c.header,
+  );
 
   /// PUT /v1/sdk/apps/:app/devices/:id/live-activities: push-to-start and per-activity update tokens (iPhone).
-  Future<void> liveActivities(DeviceCredential c, List<Map<String, dynamic>> items) =>
-      _call('PUT', '/v1/sdk/apps/$appId/devices/${c.id}/live-activities', {'items': items}, auth: c.header);
+  Future<void> liveActivities(
+    DeviceCredential c,
+    List<Map<String, dynamic>> items,
+  ) => _call('PUT', '/v1/sdk/apps/$appId/devices/${c.id}/live-activities', {
+    'items': items,
+  }, auth: c.header);
 
   /// The phone stops Live Activities through Nabd: its start and activity tokens are forgotten there.
-  Future<void> clearLiveActivities(DeviceCredential c) =>
-      _call('DELETE', '/v1/sdk/apps/$appId/devices/${c.id}/live-activities', null, auth: c.header);
+  Future<void> clearLiveActivities(DeviceCredential c) => _call(
+    'DELETE',
+    '/v1/sdk/apps/$appId/devices/${c.id}/live-activities',
+    null,
+    auth: c.header,
+  );
 
   void close() => _http.close(force: true);
 }

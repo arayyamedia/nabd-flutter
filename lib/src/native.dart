@@ -42,11 +42,13 @@ abstract class NabdNative {
 }
 
 class MethodChannelNabdNative implements NabdNative {
-  MethodChannelNabdNative([MethodChannel? channel]) : _c = channel ?? const MethodChannel('nabd');
+  MethodChannelNabdNative([MethodChannel? channel])
+    : _c = channel ?? const MethodChannel('nabd');
   final MethodChannel _c;
 
   @override
-  Future<void> configure(Map<String, dynamic> options) => _c.invokeMethod('configure', options);
+  Future<void> configure(Map<String, dynamic> options) =>
+      _c.invokeMethod('configure', options);
 
   @override
   Future<Map<String, dynamic>> deviceInfo() async {
@@ -55,19 +57,23 @@ class MethodChannelNabdNative implements NabdNative {
   }
 
   @override
-  Future<String> requestPermission() async => (await _c.invokeMethod<String>('requestPermission')) ?? 'denied';
+  Future<String> requestPermission() async =>
+      (await _c.invokeMethod<String>('requestPermission')) ?? 'denied';
 
   @override
-  Future<String?> kvGet(String key) => _c.invokeMethod<String>('kvGet', {'key': key});
+  Future<String?> kvGet(String key) =>
+      _c.invokeMethod<String>('kvGet', {'key': key});
 
   @override
-  Future<void> kvSet(String key, String? value) => _c.invokeMethod('kvSet', {'key': key, 'value': value});
+  Future<void> kvSet(String key, String? value) =>
+      _c.invokeMethod('kvSet', {'key': key, 'value': value});
 
   @override
   Future<String?> secretGet() => _c.invokeMethod<String>('secretGet');
 
   @override
-  Future<void> secretSet(String? value) => _c.invokeMethod('secretSet', {'value': value});
+  Future<void> secretSet(String? value) =>
+      _c.invokeMethod('secretSet', {'value': value});
 
   @override
   Future<void> clearBadge() => _c.invokeMethod('clearBadge');
@@ -85,7 +91,8 @@ class MethodChannelNabdNative implements NabdNative {
   }
 
   @override
-  Future<void> laSetEnabled(bool on) => _c.invokeMethod('laSetEnabled', {'on': on});
+  Future<void> laSetEnabled(bool on) =>
+      _c.invokeMethod('laSetEnabled', {'on': on});
 
   @override
   void setHandlers({

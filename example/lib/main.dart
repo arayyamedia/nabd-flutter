@@ -3,11 +3,14 @@
 //     --dart-define=FCM_PROJECT_ID=... --dart-define=FCM_APP_ID=... --dart-define=FCM_API_KEY=... --dart-define=FCM_SENDER_ID=...
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nabd_flutter/nabd_flutter.dart';
 
 const _appId = String.fromEnvironment('NABD_APP_ID');
-const _endpoint = String.fromEnvironment('NABD_ENDPOINT', defaultValue: 'https://push.arayya.net');
+const _endpoint = String.fromEnvironment(
+  'NABD_ENDPOINT',
+  defaultValue: 'https://push.arayya.net',
+);
 const _fcmProject = String.fromEnvironment('FCM_PROJECT_ID');
 
 Future<void> main() async {
@@ -44,7 +47,9 @@ class _ExampleAppState extends State<ExampleApp> {
   void initState() {
     super.initState();
     if (_appId.isNotEmpty) {
-      _sub = Nabd.onOpened.listen((o) => _add('Opened ${o.messageId} ${o.actionId ?? ''} ${o.url ?? ''}'));
+      _sub = Nabd.onOpened.listen(
+        (o) => _add('Opened ${o.messageId} ${o.actionId ?? ''} ${o.url ?? ''}'),
+      );
     }
   }
 
@@ -73,7 +78,10 @@ class _ExampleAppState extends State<ExampleApp> {
       home: Scaffold(
         appBar: AppBar(title: const Text('Nabd example')),
         body: _appId.isEmpty
-            ? const Padding(padding: EdgeInsets.all(24), child: Text('Run with --dart-define=NABD_APP_ID=…'))
+            ? const Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('Run with --dart-define=NABD_APP_ID=…'),
+              )
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
@@ -82,29 +90,47 @@ class _ExampleAppState extends State<ExampleApp> {
                     runSpacing: 8,
                     children: [
                       FilledButton(
-                        onPressed: () => _run('Permission', () async => (await Nabd.promptForPermission()).name),
+                        onPressed: () => _run(
+                          'Permission',
+                          () async => (await Nabd.promptForPermission()).name,
+                        ),
                         child: const Text('Allow notifications'),
                       ),
                       OutlinedButton(
-                        onPressed: () => _run('Device', () async => Nabd.deviceId),
+                        onPressed: () =>
+                            _run('Device', () async => Nabd.deviceId),
                         child: const Text('Device id'),
                       ),
                       OutlinedButton(
-                        onPressed: () => _run('Tags', () => Nabd.setTags({'example': '1'}).then((_) => null)),
+                        onPressed: () => _run(
+                          'Tags',
+                          () =>
+                              Nabd.setTags({'example': '1'}).then((_) => null),
+                        ),
                         child: const Text('Tag example=1'),
                       ),
                       OutlinedButton(
-                        onPressed: () => _run('English', () => Nabd.setLanguage('en').then((_) => null)),
+                        onPressed: () => _run(
+                          'English',
+                          () => Nabd.setLanguage('en').then((_) => null),
+                        ),
                         child: const Text('English'),
                       ),
                       OutlinedButton(
-                        onPressed: () => _run('Badge', () => Nabd.clearBadge().then((_) => null)),
+                        onPressed: () => _run(
+                          'Badge',
+                          () => Nabd.clearBadge().then((_) => null),
+                        ),
                         child: const Text('Clear badge'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  for (final l in _log) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(l)),
+                  for (final l in _log)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(l),
+                    ),
                 ],
               ),
       ),

@@ -2,6 +2,8 @@ group = "com.arayya.nabd"
 version = "1.0.0"
 
 buildscript {
+    // the OLDEST versions this plugin supports: the script is compiled against these, and a host app's newer AGP/Kotlin
+    // runs it (a newer classpath here would break apps on AGP 8)
     val kotlinVersion = "2.2.20"
     repositories {
         google()
@@ -23,7 +25,12 @@ allprojects {
 
 plugins {
     id("com.android.library")
-    id("kotlin-android")
+}
+
+// Kotlin works on every host app: AGP 9+ compiles Kotlin itself (built-in Kotlin), and Flutter applies the Kotlin
+// plugin when an AGP 9 app turns built-in Kotlin off; apps on AGP 8 or older (older Flutter) get it applied here.
+if (com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.substringBefore('.').toInt() < 9) {
+    apply(plugin = "org.jetbrains.kotlin.android")
 }
 
 android {
@@ -36,10 +43,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     sourceSets {
         getByName("main") {
             java.srcDirs("src/main/kotlin")
@@ -49,6 +52,10 @@ android {
     defaultConfig {
         minSdk = 24
     }
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
 }
 
 dependencies {

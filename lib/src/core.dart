@@ -37,7 +37,8 @@ class NabdOpened {
   final String? actionId;
 
   @override
-  String toString() => 'NabdOpened($messageId, url: $url, action: $actionId, data: $data)';
+  String toString() =>
+      'NabdOpened($messageId, url: $url, action: $actionId, data: $data)';
 }
 
 typedef NabdLog = void Function(String message);
@@ -48,10 +49,15 @@ const _maxTagsPerCall = 100;
 const _maxTagsPerDevice = 200;
 
 class NabdCore {
-  NabdCore(this.native, this.api, {DateTime Function()? clock, NabdLog? log, void Function()? onLoginNeeded})
-    : _now = clock ?? DateTime.now,
-      _log = log ?? ((_) {}),
-      _loginNeeded = onLoginNeeded ?? (() {});
+  NabdCore(
+    this.native,
+    this.api, {
+    DateTime Function()? clock,
+    NabdLog? log,
+    void Function()? onLoginNeeded,
+  }) : _now = clock ?? DateTime.now,
+       _log = log ?? ((_) {}),
+       _loginNeeded = onLoginNeeded ?? (() {});
 
   final NabdNative native;
   final NabdApi api;
@@ -66,12 +72,18 @@ class NabdCore {
   String? _lang;
   String? _linkedExt;
   DateTime? _linkedAt;
-  Map<String, String> _tags = {}; // what the app set for the current person; restored if Nabd re-keys the device
-  Map<String, dynamic> _pending = {}; // PATCH fields not yet accepted (tags merged, push_enabled)
-  bool _pendingLogout = false; // kept until Nabd confirms: the last person's pushes must stop on a shared phone
-  ({String ext, String token})? _pendingLogin; // in memory only: identity tokens are short-lived
-  Map<String, dynamic> _la = {}; // Live Activity tokens not yet accepted, newest per start type / activity id
-  bool _laClear = false; // Nabd must forget this phone's Live Activity tokens (kept until it confirms)
+  Map<String, String> _tags =
+      {}; // what the app set for the current person; restored if Nabd re-keys the device
+  Map<String, dynamic> _pending =
+      {}; // PATCH fields not yet accepted (tags merged, push_enabled)
+  bool _pendingLogout =
+      false; // kept until Nabd confirms: the last person's pushes must stop on a shared phone
+  ({String ext, String token})?
+  _pendingLogin; // in memory only: identity tokens are short-lived
+  Map<String, dynamic> _la =
+      {}; // Live Activity tokens not yet accepted, newest per start type / activity id
+  bool _laClear =
+      false; // Nabd must forget this phone's Live Activity tokens (kept until it confirms)
   Future<void> _tail = Future.value();
 
   String? get deviceId => _cred?.id;
@@ -120,7 +132,9 @@ class NabdCore {
   Future<void> sync({bool force = false}) => _serial(() => _sync(force));
 
   Future<void> setLanguage(String lang) => _serial(() async {
-    if (lang != 'ar' && lang != 'en') throw ArgumentError.value(lang, 'lang', 'must be "ar" or "en"');
+    if (lang != 'ar' && lang != 'en') {
+      throw ArgumentError.value(lang, 'lang', 'must be "ar" or "en"');
+    }
     _lang = lang;
     await native.kvSet('lang', lang);
     await _sync(false);
@@ -128,19 +142,35 @@ class NabdCore {
 
   /// Links the device to [externalId]. Throws [NabdApiException]: `not_registered` (no push token yet, call again
   /// later with a fresh token), `identity_*` (403, the token was refused), or a network error.
-  Future<void> login(String externalId, String identityToken) => _serial(() async {
-    if (externalId.isEmpty) throw ArgumentError.value(externalId, 'externalId', 'must not be empty');
-    final fresh = _linkedAt != null && _now().difference(_linkedAt!) < _reloginEvery;
-    if (_linkedExt == externalId && fresh && _cred != null && !_pendingLogout) return;
+  Future<void> login(
+    String externalId,
+    String identityToken,
+  ) => _serial(() async {
+    if (externalId.isEmpty) {
+      throw ArgumentError.value(externalId, 'externalId', 'must not be empty');
+    }
+    final fresh =
+        _linkedAt != null && _now().difference(_linkedAt!) < _reloginEvery;
+    if (_linkedExt == externalId && fresh && _cred != null && !_pendingLogout) {
+      return;
+    }
     if (_cred == null) await _register(false);
     if (_cred == null) {
-      throw NabdApiException(0, 'not_registered', 'This phone has no push token yet; call login again later.');
+      throw NabdApiException(
+        0,
+        'not_registered',
+        'This phone has no push token yet; call login again later.',
+      );
     }
     _pendingLogin = (ext: externalId, token: identityToken);
     await _flush(foreground: true);
     if (_pendingLogin != null) {
       // not refused, but not sent either (network): kept for the next sync while the token is still valid
-      throw NabdApiException(0, 'not_sent', 'Nabd could not be reached; the login will be retried.');
+      throw NabdApiException(
+        0,
+        'not_sent',
+        'Nabd could not be reached; the login will be retried.',
+      );
     }
   });
 
@@ -152,13 +182,16 @@ class NabdCore {
     if (externalId != null && _pendingLogout) return false;
     final info = await native.deviceInfo();
     final token = info['token'];
-    if (token is! String || token.isEmpty || info['permission'] != 'granted') return false;
+    if (token is! String || token.isEmpty || info['permission'] != 'granted') {
+      return false;
+    }
     return await native.kvGet('sync_token') == token;
   });
 
   /// The user this phone is linked to (after the saved state is loaded), or null. For an app's own checks, e.g. a phone
   /// with nobody signed in must be linked to nobody.
-  Future<String?> linkedExternalId() => _serial(() async => _pendingLogout ? null : _linkedExt);
+  Future<String?> linkedExternalId() =>
+      _serial(() async => _pendingLogout ? null : _linkedExt);
 
   Future<void> logout() => _serial(() async {
     _pendingLogin = null;
@@ -175,16 +208,33 @@ class NabdCore {
   /// Throws [ArgumentError] for a key or value Nabd would refuse.
   Future<void> setTags(Map<String, String?> tags) => _serial(() async {
     tags.forEach((k, v) {
-      if (!_tagKey.hasMatch(k)) throw ArgumentError.value(k, 'tags', 'keys are 1 to 64 letters, digits, _ . : or -');
-      if (v != null && v.length > 256) throw ArgumentError.value(k, 'tags', 'values are 256 characters at most');
+      if (!_tagKey.hasMatch(k)) {
+        throw ArgumentError.value(
+          k,
+          'tags',
+          'keys are 1 to 64 letters, digits, _ . : or -',
+        );
+      }
+      if (v != null && v.length > 256) {
+        throw ArgumentError.value(
+          k,
+          'tags',
+          'values are 256 characters at most',
+        );
+      }
     });
     final next = Map.of(_tags);
     tags.forEach((k, v) => v == null ? next.remove(k) : next[k] = v);
     if (next.length > _maxTagsPerDevice) {
-      throw ArgumentError.value(next.length, 'tags', 'a device holds $_maxTagsPerDevice tags at most');
+      throw ArgumentError.value(
+        next.length,
+        'tags',
+        'a device holds $_maxTagsPerDevice tags at most',
+      );
     }
     _tags = next;
-    final t = Map<String, dynamic>.from(_pending['tags'] as Map? ?? const {})..addAll(tags);
+    final t = Map<String, dynamic>.from(_pending['tags'] as Map? ?? const {})
+      ..addAll(tags);
     _pending['tags'] = t;
     await native.kvSet('tags', jsonEncode(_tags));
     await _savePending();
@@ -193,7 +243,8 @@ class NabdCore {
 
   /// True when every tag change so far was accepted by Nabd (nothing waiting to be re-sent) and the device is registered.
   /// An app that must not act before Nabd knows a tag (e.g. leaving another push service) checks this after [setTags].
-  Future<bool> tagsSynced() => _serial(() async => _cred != null && !_pending.containsKey('tags'));
+  Future<bool> tagsSynced() =>
+      _serial(() async => _cred != null && !_pending.containsKey('tags'));
 
   /// The person's own switch in the app's settings (separate from the phone's permission).
   Future<void> setPushEnabled(bool on) => _serial(() async {
@@ -233,11 +284,20 @@ class NabdCore {
     };
     final sig = jsonEncode(fields);
     final lastAt = int.tryParse(await native.kvGet('sync_at') ?? '');
-    final recent = lastAt != null && _now().millisecondsSinceEpoch - lastAt < _resyncEvery.inMilliseconds;
-    if (!force && _cred != null && recent && sig == await native.kvGet('sync_sig')) return true;
+    final recent =
+        lastAt != null &&
+        _now().millisecondsSinceEpoch - lastAt < _resyncEvery.inMilliseconds;
+    if (!force &&
+        _cred != null &&
+        recent &&
+        sig == await native.kvGet('sync_sig')) {
+      return true;
+    }
     try {
       final r = await api.register(fields, _cred);
-      if (r.newSecret != null) await _rekeyed(DeviceCredential(r.deviceId, r.newSecret!));
+      if (r.newSecret != null) {
+        await _rekeyed(DeviceCredential(r.deviceId, r.newSecret!));
+      }
       await native.kvSet('sync_sig', sig);
       await native.kvSet('sync_at', '${_now().millisecondsSinceEpoch}');
       await native.kvSet('sync_token', token);
@@ -264,7 +324,11 @@ class NabdCore {
   }
 
   static bool _retryable(int status) =>
-      status == 408 || status == 409 || status == 425 || status == 429 || status >= 500;
+      status == 408 ||
+      status == 409 ||
+      status == 425 ||
+      status == 429 ||
+      status >= 500;
 
   /// Sends what is queued, in the order Nabd needs: logout, login (which clears tags on a new person), then the
   /// device fields and tags (100 per call). Network trouble and temporary errors keep it queued for the next sync;
@@ -274,7 +338,8 @@ class NabdCore {
     final c = _cred;
     if (c == null) {
       if (_pendingLogout) {
-        _pendingLogout = false; // never registered with this identity: nobody is linked
+        _pendingLogout =
+            false; // never registered with this identity: nobody is linked
         await native.kvSet('pending_logout', null);
       }
       return; // the rest is kept until the device registers
@@ -319,14 +384,18 @@ class NabdCore {
       await _takeLiveActivityTokens();
       while (_la.isNotEmpty) {
         final keys = _la.keys.take(20).toList();
-        await api.liveActivities(c, [for (final k in keys) Map<String, dynamic>.from(_la[k] as Map)]);
+        await api.liveActivities(c, [
+          for (final k in keys) Map<String, dynamic>.from(_la[k] as Map),
+        ]);
         keys.forEach(_la.remove);
         await _saveLa();
       }
     } on NabdApiException catch (e) {
       if (e.status == 401 && !retried) {
         await _forget();
-        if (await _register(true)) return _flush(foreground: foreground, retried: true);
+        if (await _register(true)) {
+          return _flush(foreground: foreground, retried: true);
+        }
         return;
       }
       if (e.status >= 400 && e.status < 500 && !_retryable(e.status)) {
@@ -360,7 +429,9 @@ class NabdCore {
   Map<String, dynamic> _nextBatch() {
     final b = Map<String, dynamic>.from(_pending)..remove('tags');
     final t = _pending['tags'] as Map?;
-    if (t != null && t.isNotEmpty) b['tags'] = Map.fromEntries(t.entries.take(_maxTagsPerCall));
+    if (t != null && t.isNotEmpty) {
+      b['tags'] = Map.fromEntries(t.entries.take(_maxTagsPerCall));
+    }
     return b;
   }
 
@@ -442,15 +513,19 @@ class NabdCore {
     if (got.isEmpty) return;
     for (final m in got) {
       final item = m.map((k, v) => MapEntry('$k', v));
-      final key = item['kind'] == 'start' ? 's:${item['activity_type']}' : 'a:${item['activity_id']}';
+      final key = item['kind'] == 'start'
+          ? 's:${item['activity_type']}'
+          : 'a:${item['activity_id']}';
       _la[key] = item;
     }
     await _saveLa();
   }
 
-  Future<void> _saveLa() => native.kvSet('la_pending', _la.isEmpty ? null : jsonEncode(_la));
+  Future<void> _saveLa() =>
+      native.kvSet('la_pending', _la.isEmpty ? null : jsonEncode(_la));
 
-  Future<void> _savePending() => native.kvSet('pending', _pending.isEmpty ? null : jsonEncode(_pending));
+  Future<void> _savePending() =>
+      native.kvSet('pending', _pending.isEmpty ? null : jsonEncode(_pending));
 
   static Map<String, dynamic> _decodeMap(String? s) {
     if (s == null) return {};
@@ -463,5 +538,6 @@ class NabdCore {
   }
 
   static Map<String, String> _decodeStrMap(String? s) =>
-      _decodeMap(s).map((k, v) => MapEntry(k, '$v'))..removeWhere((k, v) => v == 'null');
+      _decodeMap(s).map((k, v) => MapEntry(k, '$v'))
+        ..removeWhere((k, v) => v == 'null');
 }

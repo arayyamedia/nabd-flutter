@@ -1,6 +1,9 @@
 ## 1.4.0
 - First public release on pub.dev, under the MIT licence.
-- No code change from 1.3.1. The README now installs from pub.dev and links to the guides on trynabd.com.
+- The README now installs from pub.dev and links to the guides on trynabd.com.
+- Android: builds on AGP 9 with built-in Kotlin (Flutter 3.47+) and with it turned off, and still on AGP 8 apps
+  (older Flutter). Tested on Flutter 3.50.3 and 3.41.6.
+- The example app uses `package:material_ui` (Flutter 3.47+) and Gradle 9.5 / AGP 9.3.
 
 ## 1.3.1
 - `Nabd.stopLiveActivities()`: stop reporting Live Activity tokens on this phone (also after a restart), drop what was not

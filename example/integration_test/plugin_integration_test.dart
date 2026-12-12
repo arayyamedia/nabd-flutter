@@ -6,7 +6,10 @@ import 'package:nabd_flutter/nabd_flutter.dart';
 import 'package:nabd_flutter/src/native.dart';
 
 const _appId = String.fromEnvironment('NABD_APP_ID');
-const _endpoint = String.fromEnvironment('NABD_ENDPOINT', defaultValue: 'https://push.arayya.net');
+const _endpoint = String.fromEnvironment(
+  'NABD_ENDPOINT',
+  defaultValue: 'https://push.arayya.net',
+);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -26,22 +29,33 @@ void main() {
   testWidgets('device info has what Nabd needs', (t) async {
     final i = await native.deviceInfo();
     expect(i['platform'], anyOf('ios', 'android'));
-    expect(i['permission'], anyOf('granted', 'denied', 'provisional', 'not_asked'));
+    expect(
+      i['permission'],
+      anyOf('granted', 'denied', 'provisional', 'not_asked'),
+    );
     expect('${i['locale']}', isNotEmpty);
     expect('${i['timezone']}', isNotEmpty);
     expect('${i['model']}', isNotEmpty);
-    if (i['platform'] == 'ios') expect(i['apns_env'], anyOf('sandbox', 'production'));
+    if (i['platform'] == 'ios') {
+      expect(i['apns_env'], anyOf('sandbox', 'production'));
+    }
   });
 
-  testWidgets('init registers with the local Nabd once the OS gives a token', (t) async {
+  testWidgets('init registers with the local Nabd once the OS gives a token', (
+    t,
+  ) async {
     if (_appId.isEmpty) return markTestSkipped('no NABD_APP_ID');
     await Nabd.init(appId: _appId, endpoint: _endpoint, debugLog: true);
     String? token;
     for (var i = 0; i < 40 && Nabd.deviceId == null; i++) {
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      );
       token ??= (await native.deviceInfo())['token'] as String?;
     }
-    if (token == null) return markTestSkipped('this simulator gave no push token');
+    if (token == null) {
+      return markTestSkipped('this simulator gave no push token');
+    }
     expect(Nabd.deviceId, isNotNull);
     await Nabd.setTags({'it': '1'});
   });

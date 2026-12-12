@@ -35,7 +35,12 @@ class NabdAndroidFirebase {
   final String apiKey;
   final String senderId;
 
-  Map<String, String> toMap() => {'projectId': projectId, 'appId': appId, 'apiKey': apiKey, 'senderId': senderId};
+  Map<String, String> toMap() => {
+    'projectId': projectId,
+    'appId': appId,
+    'apiKey': apiKey,
+    'senderId': senderId,
+  };
 }
 
 /// Who may see the notification prompt's answer.
@@ -55,7 +60,8 @@ class Nabd {
   static NabdNative _native = MethodChannelNabdNative();
   static _Lifecycle? _lifecycle;
   static final List<NabdOpened> _early = [];
-  static final StreamController<NabdOpened> _opened = StreamController<NabdOpened>.broadcast(
+  static final StreamController<NabdOpened>
+  _opened = StreamController<NabdOpened>.broadcast(
     onListen: () {
       // opens that came before anyone listened (the app was started by pressing a notification); the listener is
       // already attached here, and a broadcast controller delivers these to it right after onListen returns
@@ -64,8 +70,10 @@ class Nabd {
       l.forEach(_opened.add);
     },
   );
-  static final StreamController<void> _loginNeeded = StreamController<void>.broadcast();
-  static final StreamController<NabdOpened> _received = StreamController<NabdOpened>.broadcast();
+  static final StreamController<void> _loginNeeded =
+      StreamController<void>.broadcast();
+  static final StreamController<NabdOpened> _received =
+      StreamController<NabdOpened>.broadcast();
 
   /// For tests only: a fake native side.
   @visibleForTesting
@@ -93,8 +101,16 @@ class Nabd {
   }) async {
     if (_core != null) return;
     final running = _starting;
-    if (running != null) return running; // a second call waits for the first instead of returning early
-    final f = _init(appId, endpoint, androidFirebase, showInForeground, debugLog);
+    if (running != null) {
+      return running; // a second call waits for the first instead of returning early
+    }
+    final f = _init(
+      appId,
+      endpoint,
+      androidFirebase,
+      showInForeground,
+      debugLog,
+    );
     _starting = f;
     try {
       await f;
@@ -117,7 +133,12 @@ class Nabd {
       throw ArgumentError.value(endpoint, 'endpoint', 'must be https');
     }
     final log = debugLog ? (String m) => debugPrint('[Nabd] $m') : null;
-    final core = NabdCore(_native, NabdApi(uri, appId), log: log, onLoginNeeded: () => _loginNeeded.add(null));
+    final core = NabdCore(
+      _native,
+      NabdApi(uri, appId),
+      log: log,
+      onLoginNeeded: () => _loginNeeded.add(null),
+    );
     _native.setHandlers(
       onTokenOrPermission: () => core.sync(),
       onOpened: (m) => _emit(NabdOpened.fromMap(m)),
@@ -132,7 +153,8 @@ class Nabd {
     for (final m in await _native.drainOpened()) {
       _emit(NabdOpened.fromMap(m));
     }
-    _core = core; // only once the native side is set up: a failed init can be called again
+    _core =
+        core; // only once the native side is set up: a failed init can be called again
     _lifecycle ??= _Lifecycle()..attach();
     unawaited(core.start().catchError((Object e) => log?.call('start: $e')));
   }
@@ -166,7 +188,8 @@ class Nabd {
   /// call after sign-in and on each app start while signed in. Throws [NabdApiException]: `identity_*` when Nabd
   /// refuses the token, `not_registered` when the phone has no push token yet, `not_sent` when Nabd could not be
   /// reached (it is retried while the token is valid; listen to [onLoginNeeded] for when a fresh one is needed).
-  static Future<void> login(String externalId, String identityToken) => _c.login(externalId, identityToken);
+  static Future<void> login(String externalId, String identityToken) =>
+      _c.login(externalId, identityToken);
 
   /// Unlinks the phone from the user (and clears its tags). Pushes to «everyone» still arrive.
   static Future<void> logout() => _c.logout();
