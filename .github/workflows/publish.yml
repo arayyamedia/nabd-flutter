@@ -21,6 +21,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.3   # pinned: a new stable release cannot break CI; bump it on purpose
       - name: Tag matches pubspec version
         run: |
           v=$(sed -n 's/^version: *//p' pubspec.yaml)

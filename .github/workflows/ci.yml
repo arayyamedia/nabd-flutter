@@ -17,6 +17,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.3   # pinned: a new stable release cannot break CI; bump it on purpose
           cache: true
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
@@ -37,6 +38,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.3   # pinned: a new stable release cannot break CI; bump it on purpose
           cache: true
       - working-directory: example
         run: flutter build apk --debug
@@ -50,6 +52,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.3   # pinned: a new stable release cannot break CI; bump it on purpose
           cache: true
       - working-directory: example
         run: flutter build ios --no-codesign --debug
