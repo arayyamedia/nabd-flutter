@@ -145,8 +145,10 @@ Device ids and secrets are stored where neither iCloud/iTunes nor Android backup
 | Where | What |
 |---|---|
 | iOS Keychain (this device only) / Android no-backup file | the device secret |
-| iOS Application Support file marked «not backed up» / Android no-backup file | Nabd device id, last sent fields, tags and logout waiting to be sent |
-| App Group (iOS) | app id, endpoint, badge count, recent button sets (for the extension) |
+| iOS Application Support file marked «not backed up» | Nabd device id, last sent fields, tags and logout waiting to be sent |
+| iOS App Group and the app's own UserDefaults | app id and endpoint |
+| iOS App Group | badge count, recent button sets (for the extension) |
+| Android no-backup JSON file | Nabd device id, last sent fields, tags and logout waiting to be sent; the FCM token; app id, endpoint and the Firebase values you passed; whether the permission was asked; the badge count; one-time open codes of recent notifications |
 
 ## 7. Tests
 
