@@ -4,6 +4,8 @@
 - Android: builds on AGP 9 with built-in Kotlin (Flutter 3.47+) and with it turned off, and still on AGP 8 apps
   (older Flutter). Tested on Flutter 3.50.3 and 3.41.6.
 - The example app uses `package:material_ui` (Flutter 3.47+) and Gradle 9.5 / AGP 9.3.
+- iOS: another push SDK that swaps the notification delegate for a dynamic subclass (isa-swizzle) is now detected
+  too, so its own notifications are never handled twice.
 
 ## 1.3.1
 - `Nabd.stopLiveActivities()`: stop reporting Live Activity tokens on this phone (also after a restart), drop what was not

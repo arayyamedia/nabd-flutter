@@ -189,9 +189,11 @@ final class NabdCenterDelegate: NSObject, UNUserNotificationCenterDelegate {
   private static let didReceiveSel = #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:didReceive:withCompletionHandler:))
   private static let ownWillPresent = class_getMethodImplementation(NabdCenterDelegate.self, willPresentSel)
   private static let ownDidReceive = class_getMethodImplementation(NabdCenterDelegate.self, didReceiveSel)
-  private static func swizzled(_ sel: Selector, _ own: IMP?) -> Bool {
-    guard let own = own else { return false }
-    return class_getMethodImplementation(NabdCenterDelegate.self, sel) != own
+  /// Looked up on the object's real class, so an SDK that swaps in a dynamic subclass of this object (isa-swizzle) is
+  /// seen as well as one that replaces the method on our class.
+  private func swizzled(_ sel: Selector, _ own: IMP?) -> Bool {
+    guard let own = own, let cls = object_getClass(self) else { return false }
+    return class_getMethodImplementation(cls, sel) != own
   }
 
   func install() {
@@ -207,7 +209,7 @@ final class NabdCenterDelegate: NSObject, UNUserNotificationCenterDelegate {
     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
   ) {
     guard let nabd = notification.request.content.userInfo["nabd"] as? [String: Any] else {
-      if NabdCenterDelegate.swizzled(NabdCenterDelegate.willPresentSel, NabdCenterDelegate.ownWillPresent) {
+      if swizzled(NabdCenterDelegate.willPresentSel, NabdCenterDelegate.ownWillPresent) {
         // the SDK in front of us already handled it: show it as that SDK asked (it reached us = not suppressed)
         return completionHandler(UNNotificationPresentationOptions(rawValue: 7))  // badge | sound | alert
       }
@@ -237,7 +239,7 @@ final class NabdCenterDelegate: NSObject, UNUserNotificationCenterDelegate {
   ) {
     let info = response.notification.request.content.userInfo
     guard info["nabd"] is [String: Any] else {
-      if NabdCenterDelegate.swizzled(NabdCenterDelegate.didReceiveSel, NabdCenterDelegate.ownDidReceive) {
+      if swizzled(NabdCenterDelegate.didReceiveSel, NabdCenterDelegate.ownDidReceive) {
         return completionHandler()  // the SDK in front of us already opened it
       }
       if let d = previous,
