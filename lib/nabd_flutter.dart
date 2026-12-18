@@ -1,7 +1,7 @@
 /// Nabd push notifications for Flutter (iPhone through APNs, Android through FCM as the pipe only).
 ///
 /// ```dart
-/// await Nabd.init(appId: 'YOUR-APP-ID', endpoint: 'https://push.arayya.net');
+/// await Nabd.init(appId: 'YOUR-APP-ID', endpoint: 'https://push.trynabd.com');
 /// await Nabd.promptForPermission();               // when it makes sense in your app
 /// await Nabd.login(user.id, user.nabdToken);      // after sign-in, token from YOUR server
 /// Nabd.onOpened.listen((o) => openLink(o.url));   // a notification was pressed

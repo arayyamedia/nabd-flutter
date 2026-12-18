@@ -1,3 +1,6 @@
+## 1.4.1
+- The default API address is now `https://push.trynabd.com` (the same Nabd service; apps that pass their own address are not affected).
+
 ## 1.4.0
 - First public release on pub.dev, under the MIT licence.
 - The README now installs from pub.dev and links to the guides on trynabd.com.

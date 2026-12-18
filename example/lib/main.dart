@@ -1,5 +1,5 @@
 // Nabd example: run with your app's values, e.g.
-//   flutter run --dart-define=NABD_APP_ID=... --dart-define=NABD_ENDPOINT=https://push.arayya.net \
+//   flutter run --dart-define=NABD_APP_ID=... --dart-define=NABD_ENDPOINT=https://push.trynabd.com \
 //     --dart-define=FCM_PROJECT_ID=... --dart-define=FCM_APP_ID=... --dart-define=FCM_API_KEY=... --dart-define=FCM_SENDER_ID=...
 import 'dart:async';
 
@@ -9,7 +9,7 @@ import 'package:nabd_flutter/nabd_flutter.dart';
 const _appId = String.fromEnvironment('NABD_APP_ID');
 const _endpoint = String.fromEnvironment(
   'NABD_ENDPOINT',
-  defaultValue: 'https://push.arayya.net',
+  defaultValue: 'https://push.trynabd.com',
 );
 const _fcmProject = String.fromEnvironment('FCM_PROJECT_ID');
 

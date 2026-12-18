@@ -22,7 +22,7 @@ It adds no analytics, no Firebase other than Messaging, and no tracking.
 3. Create a REST API key in the dashboard (**API keys**), then send:
 
 ```bash
-curl -X POST https://push.arayya.net/v1/apps/YOUR-APP-ID/messages \
+curl -X POST https://push.trynabd.com/v1/apps/YOUR-APP-ID/messages \
   -H "Authorization: Key nbk_YOUR_KEY" -H "content-type: application/json" \
   -d '{"target":{"all":true},"title":{"en":"Hello"},"body":{"en":"My first push from Nabd"}}'
 ```
@@ -33,7 +33,7 @@ The dashboard's **Messages** page shows it sent, delivered and opened. Every fie
 
 ```yaml
 dependencies:
-  nabd_flutter: ^1.4.0
+  nabd_flutter: ^1.4.1
 ```
 
 ```dart
@@ -43,7 +43,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Nabd.init(
     appId: 'YOUR-NABD-APP-ID',
-    endpoint: 'https://push.arayya.net',
+    endpoint: 'https://push.trynabd.com',
     androidFirebase: const NabdAndroidFirebase(   // leave out if the app has google-services.json
       projectId: '…', appId: '1:…:android:…', apiKey: '…', senderId: '…',
     ),
@@ -154,10 +154,10 @@ Device ids and secrets are stored where neither iCloud/iTunes nor Android backup
 
 ```bash
 flutter test                                  # Dart core against a fake Nabd (no phone)
-cd example && flutter test integration_test --dart-define=NABD_APP_ID=<id> --dart-define=NABD_ENDPOINT=https://push.arayya.net
+cd example && flutter test integration_test --dart-define=NABD_APP_ID=<id> --dart-define=NABD_ENDPOINT=https://push.trynabd.com
 ```
 
-The example and the integration test use `https://push.arayya.net` unless you pass another `NABD_ENDPOINT`. `http://` endpoints (a Nabd server on your own machine) are accepted only in debug builds.
+The example and the integration test use `https://push.trynabd.com` unless you pass another `NABD_ENDPOINT`. `http://` endpoints (a Nabd server on your own machine) are accepted only in debug builds.
 
 ## Links
 

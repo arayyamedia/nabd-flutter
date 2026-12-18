@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'nabd_flutter'
-  s.version          = '1.4.0'
+  s.version          = '1.4.1'
   s.summary          = 'Nabd push notifications (APNs) for Flutter.'
   s.description      = 'Registers the device with Nabd, handles opens and buttons. The Notification Service Extension file (NSE/) is copied into the app.'
   s.homepage         = 'https://trynabd.com'
